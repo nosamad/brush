@@ -108,6 +108,15 @@ cases:
       captured
     expected_stderr: ""
 
+  - name: "Non-UTF-8 output does not abort the substitution"
+    stdin: |
+      x=$(printf '\377')
+      printf 'status=%s\n' "$?"
+    expected_exit_code: 0
+    expected_stdout: |
+      status=0
+    expected_stderr: ""
+
   - name: "Word splitting of results"
     stdin: |
       set -- $(echo "a  b   c")

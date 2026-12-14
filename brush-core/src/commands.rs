@@ -870,7 +870,7 @@ pub(crate) async fn invoke_command_in_subshell_and_get_output(
         .spawn_blocking(run_substitution_command(subshell, params, s))
         .await;
 
-    let output_str = async_reader.read_to_string().await?;
+    let output_str = async_reader.read_to_string_lossy().await?;
 
     // Now observe the command's completion.
     let run_result = cmd_join_handle.await?;
