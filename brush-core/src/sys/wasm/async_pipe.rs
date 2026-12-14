@@ -20,7 +20,7 @@ impl AsyncPipeReader {
 
     /// Reads until all writers have closed the pipe, yielding to other tasks
     /// (e.g., the one writing to the pipe) whenever the pipe is empty.
-    pub(crate) async fn read_to_string(&mut self) -> io::Result<String> {
+    pub(crate) async fn read_to_string_lossy(&mut self) -> io::Result<String> {
         let mut bytes = vec![];
         loop {
             match self.inner.read_to_end(&mut bytes) {
@@ -32,6 +32,6 @@ impl AsyncPipeReader {
             }
         }
 
-        String::from_utf8(bytes).map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err))
+        Ok(String::from_utf8_lossy(&bytes).into_owned())
     }
 }
