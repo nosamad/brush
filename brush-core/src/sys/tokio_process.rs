@@ -66,7 +66,12 @@ fn compose_std_command(command: LaunchRequest) -> std::io::Result<std::process::
     // NOTE: Not supported on all platforms.
     cmd.arg0(command.argv0);
     cmd.args(command.args);
-    cmd.current_dir(command.working_dir);
+    // A script may delete the directory it is currently in and then run another command; bash
+    // keeps running there, while `current_dir` on a missing path makes the spawn itself fail.
+    // Leave the child's directory to inherit when the shell's directory no longer exists.
+    if command.working_dir.exists() {
+        cmd.current_dir(command.working_dir);
+    }
     cmd.env_clear();
     cmd.envs(command.env);
 

@@ -410,3 +410,17 @@ cases:
     expected_exit_code: 0
     expected_stdout: |
       exit: 1
+
+  - name: "External commands still start after the working directory is removed"
+    known_failure_platforms: ["wasi", "windows"] # /bin/echo is Unix-specific
+    stdin: |
+      d=$(mktemp -d)
+      cd "$d"
+      rmdir "$d"
+      /bin/echo after-delete
+      echo "status: $?"
+    expected_exit_code: 0
+    expected_stdout: |
+      after-delete
+      status: 0
+    expected_stderr: ""
