@@ -20,6 +20,11 @@ workspace = true
 default = []
 serde = ["dep:serde", "brush-parser/serde", "rpds/serde", "jiff/serde"]
 experimental-parser = ["brush-parser/winnow-parser"]
+# Runs blocking work on wasm (pipeline stages, subshells, functions) on cooperative
+# threads so pipeline stages run concurrently. Requires a cooperative-threading libc
+# (wasi-sdk's `experimental-coop-threads` sysroot) and a runtime with component model
+# threading enabled.
+wasm-coop-threads = []
 
 [dependencies]
 async-recursion = "1.1.1"
