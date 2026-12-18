@@ -5,7 +5,8 @@
 //! way native blocking tasks run on a thread from tokio's blocking pool. That
 //! needs a cooperative-threading libc, such as wasi-sdk's
 //! `experimental-coop-threads` sysroot, and a runtime that enables component
-//! model threading.
+//! model threading. The default wasip1 sysroot has no thread support, so there
+//! the feature is ignored and the sequential behavior remains.
 
 use futures::FutureExt as _;
 
@@ -30,12 +31,14 @@ where
 /// Starts running a future that may block the thread it runs on (e.g., with
 /// synchronous I/O). With no other threads to run it on, it would hold up
 /// whatever the caller does next, so the returned future yields the task's
-/// handle only once the task has finished.
+/// handle only once the task has finished. This is also the behavior on wasip1
+/// with the `wasm-coop-threads` feature enabled, because its sysroot cannot
+/// spawn threads.
 ///
 /// # Arguments
 ///
 /// * `future` - The future to run.
-#[cfg(not(feature = "wasm-coop-threads"))]
+#[cfg(any(not(feature = "wasm-coop-threads"), target_env = "p1"))]
 pub(crate) fn spawn_blocking<F>(future: F) -> impl Future<Output = TaskHandle<F::Output>>
 where
     F: Future + Send + 'static,
@@ -51,7 +54,7 @@ where
 /// # Arguments
 ///
 /// * `future` - The future to run.
-#[cfg(feature = "wasm-coop-threads")]
+#[cfg(all(feature = "wasm-coop-threads", not(target_env = "p1")))]
 pub(crate) fn spawn_blocking<F>(future: F) -> impl Future<Output = TaskHandle<F::Output>>
 where
     F: Future + Send + 'static,
@@ -80,7 +83,7 @@ where
     std::future::ready(handle)
 }
 
-#[cfg(all(test, feature = "wasm-coop-threads"))]
+#[cfg(all(test, feature = "wasm-coop-threads", not(target_env = "p1")))]
 mod tests {
     use std::time::Duration;
 

@@ -23,7 +23,7 @@ experimental-parser = ["brush-parser/winnow-parser"]
 # Runs blocking work on wasm (pipeline stages, subshells, functions) on cooperative
 # threads so pipeline stages run concurrently. Requires a cooperative-threading libc
 # (wasi-sdk's `experimental-coop-threads` sysroot) and a runtime with component model
-# threading enabled.
+# threading enabled. Ignored on wasip1, whose default sysroot has no thread support.
 wasm-coop-threads = []
 
 [dependencies]
